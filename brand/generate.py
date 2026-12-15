@@ -49,22 +49,24 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
     s.append('</svg>')
     return "\n".join(s)
 
-def favicon(sw=SW*1.6, gap=GAP*1.3, qx=GX+122):
-    """No tile: ink GQ on transparent, heavier stroke for 16-32px, light ink when the browser is dark."""
-    q = f"M{qx-R} {CY} a{R} {R} 0 1 0 {2*R} 0 a{R} {R} 0 1 0 {-2*R} 0Z"
-    tail = lambda r: (qx + r*math.cos(math.radians(45)), CY + r*math.sin(math.radians(45)))
-    qt = f"M{f(tail(R-6))} L{f(tail(R+44))}"
-    x0, y0 = GX - R - sw/2, CY - R - sw/2
-    x1 = qx + R + sw/2
-    size = x1 - x0                       # square viewBox sized to the width, letters vertically centred
-    vy = CY - size/2
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {vy:.1f} {size:.1f} {size:.1f}">'
+def favicon(sw=SW*1.7, gap=GAP*1.4):
+    """GQW, no tile: transparent, heavy stroke for 16-32px, light ink when the browser is dark."""
+    grow = sw - SW
+    wx = WX + grow*1.1                      # keep the Q/W gap as the strokes thicken
+    t, b = CY - R - sw/2, CY + R + sw/2
+    wp = [(wx, t-14), (wx+54, b+14), (wx+104, t+62), (wx+154, b+14), (wx+208, t-14)]
+    w = "M" + " L".join(f(p) for p in wp)
+    x0, x1 = GX - R - sw/2, wx + 208 + sw/2
+    size = x1 - x0
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {CY-size/2:.1f} {size:.1f} {size:.1f}">'
             f'<style>.i{{stroke:{INK}}}@media (prefers-color-scheme:dark){{.i{{stroke:{PAPER}}}}}</style>'
-            f'<defs><mask id="gq" maskUnits="userSpaceOnUse" x="-500" y="-500" width="1500" height="1500">'
-            f'<rect x="-500" y="-500" width="1500" height="1500" fill="#fff"/>'
-            f'<circle cx="{GX}" cy="{CY}" r="{R+sw/2+gap}" fill="#000"/></mask></defs>'
+            f'<defs><mask id="gq" maskUnits="userSpaceOnUse" x="-500" y="-500" width="1600" height="1600">'
+            f'<rect x="-500" y="-500" width="1600" height="1600" fill="#fff"/>'
+            f'<circle cx="{GX}" cy="{CY}" r="{R+sw/2+gap}" fill="#000"/></mask>'
+            f'<clipPath id="wc"><rect x="-500" y="{t:.1f}" width="1600" height="{b-t:.1f}"/></clipPath></defs>'
             f'<g fill="none" stroke-width="{sw:.1f}" class="i">'
-            f'<path d="{q}" mask="url(#gq)"/><path d="{qt}" mask="url(#gq)"/><path d="{G}"/></g></svg>')
+            f'<path d="{Q}" mask="url(#gq)"/><path d="{QT}" mask="url(#gq)"/><path d="{G}"/>'
+            f'<path d="{w}" clip-path="url(#wc)" stroke-linejoin="miter" stroke-miterlimit="10"/></g></svg>')
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
