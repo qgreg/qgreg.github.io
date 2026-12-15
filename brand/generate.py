@@ -72,4 +72,4 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     open(f"{out}/gqw-logo.svg", "w").write(mark())
     open(f"{out}/gqw-logo-clean.svg", "w").write(mark(grid=False, tag=False))
-    open(f"{out}/gq-favicon.svg", "w").write(favicon())
+    open(f"{out}/gqw-favicon.svg", "w").write(favicon())
