@@ -1,4 +1,5 @@
-"""Generates the GQW mark. G sits on top of Q; a paper-coloured halo around the G cuts the Q where they overlap."""
+"""Generates the GQW mark. G sits on top of Q; a paper-coloured halo around the G cuts the Q where they overlap,
+and the Q is hidden entirely inside the G's footprint."""
 import math, sys
 R, SW, GAP = 89, 22, 7          # centerline radius, stroke weight, cut width each side of G
 GX, QX, CY = 130, 250, 130
@@ -27,7 +28,7 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
     halo = f'fill="none" stroke="{paper}" stroke-width="{SW+2*GAP}"'
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {H}" role="img" aria-label="GQW: Greg Quinlan Work">',
          '<title>GQW: Greg Quinlan Work</title>',
-         f'<defs><clipPath id="wc"><rect x="0" y="{top}" width="{width}" height="{bot-top}"/></clipPath></defs>']
+         f'<defs><mask id="gq"><rect width="{width}" height="{H}" fill="#fff"/><circle cx="{GX}" cy="{CY}" r="{R+SW/2+GAP}" fill="#000"/></mask><clipPath id="wc"><rect x="0" y="{top}" width="{width}" height="{bot-top}"/></clipPath></defs>']
     if grid:
         s += [f'<g fill="none" stroke="{GRID}" stroke-width="0.75" opacity=".8">',
               f'<line x1="10" y1="{top}" x2="{width-10}" y2="{top}"/><line x1="10" y1="{bot}" x2="{width-10}" y2="{bot}"/>',
@@ -38,7 +39,7 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
               f'<line x1="{GX-75}" y1="{CY+75}" x2="{QX+75}" y2="{CY-75}" opacity=".6"/>']
         if w: s += [f'<line x1="{x}" y1="15" x2="{x}" y2="245" opacity=".6"/>' for x in (WX+SW/2, WX+104, WX+208-SW/2)]
         s.append('</g>')
-    s += [f'<path d="{Q}" {ink}/>', f'<path d="{QT}" {ink}/>',
+    s += [f'<path d="{Q}" {ink} mask="url(#gq)"/>', f'<path d="{QT}" {ink}/>',
           f'<path d="{G}" {halo}/>', f'<path d="{G}" {ink}/>']
     if w: s.append(f'<path d="{W}" {ink} clip-path="url(#wc)" stroke-linejoin="miter" stroke-miterlimit="10"/>')
     if tag:
@@ -52,8 +53,10 @@ def favicon():
     sc = 0.74; ox = 256 - (QX+GX)/2*sc; oy = 256 - CY*sc - 6
     sw = SW*1.35
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="{INK}"/>'
+            f'<defs><mask id="gq" maskUnits="userSpaceOnUse" x="-200" y="-200" width="900" height="900"><rect x="-200" y="-200" width="900" height="900" fill="#fff"/>'
+            f'<circle cx="{GX}" cy="{CY}" r="{R+sw/2+GAP*1.4}" fill="#000"/></mask></defs>'
             f'<g transform="translate({ox:.1f} {oy:.1f}) scale({sc})" fill="none">'
-            f'<path d="{Q}" stroke="{PAPER}" stroke-width="{sw}"/><path d="{QT}" stroke="{PAPER}" stroke-width="{sw}"/>'
+            f'<path d="{Q}" stroke="{PAPER}" stroke-width="{sw}" mask="url(#gq)"/><path d="{QT}" stroke="{PAPER}" stroke-width="{sw}"/>'
             f'<path d="{G}" stroke="{INK}" stroke-width="{sw+2*GAP*1.4}"/><path d="{G}" stroke="{PAPER}" stroke-width="{sw}"/></g></svg>')
 
 if __name__ == "__main__":

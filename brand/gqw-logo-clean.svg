@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593 260" role="img" aria-label="GQW: Greg Quinlan Work">
 <title>GQW: Greg Quinlan Work</title>
-<defs><clipPath id="wc"><rect x="0" y="30.0" width="593" height="200.0"/></clipPath></defs>
-<path d="M161 130 a89 89 0 1 0 178 0 a89 89 0 1 0 -178 0Z" fill="none" stroke="#1c1c1a" stroke-width="22"/>
+<defs><mask id="gq"><rect width="593" height="260" fill="#fff"/><circle cx="130" cy="130" r="107.0" fill="#000"/></mask><clipPath id="wc"><rect x="0" y="30.0" width="593" height="200.0"/></clipPath></defs>
+<path d="M161 130 a89 89 0 1 0 178 0 a89 89 0 1 0 -178 0Z" fill="none" stroke="#1c1c1a" stroke-width="22" mask="url(#gq)"/>
 <path d="M286.1 166.1 L346.9 226.9" fill="none" stroke="#1c1c1a" stroke-width="22"/>
 <path d="M207.1 85.5 A89 89 0 1 0 219.0 130.0 L138 130" fill="none" stroke="#f4f1ea" stroke-width="36"/>
 <path d="M207.1 85.5 A89 89 0 1 0 219.0 130.0 L138 130" fill="none" stroke="#1c1c1a" stroke-width="22"/>
