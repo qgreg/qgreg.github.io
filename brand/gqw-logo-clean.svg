@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 260" role="img" aria-label="GQW — Greg Quinlan Work">
+<title>GQW — Greg Quinlan Work</title>
+<defs><clipPath id="wc"><rect x="0" y="30.0" width="620" height="200"/></clipPath><clipPath id="x"><circle cx="190.0" cy="195.7" r="34"/></clipPath></defs>
+<path d="M169.0 50.0 A89 89 0 1 0 187.2 198.2" fill="none" stroke="#1c1c1a" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M161 130 L118 130" fill="none" stroke="#1c1c1a" stroke-width="22"/>
+<path d="M161 130 a89 89 0 1 0 178 0 a89 89 0 1 0 -178 0Z" fill="none" stroke="#1c1c1a" stroke-width="22"/>
+<path d="M286.1 166.1 L346.9 226.9" fill="none" stroke="#f4f1ea" stroke-width="34" stroke-linecap="butt"/><path d="M286.1 166.1 L346.9 226.9" fill="none" stroke="#1c1c1a" stroke-width="22" stroke-linecap="butt"/>
+<path d="M365.8 -50.0 L426.0 230.0 L476.0 97.0 L526.0 230.0 L586.2 -50.0" fill="none" stroke="#1c1c1a" stroke-width="22" clip-path="url(#wc)" stroke-linejoin="miter" stroke-miterlimit="10"/>
+</svg>
