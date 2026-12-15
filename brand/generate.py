@@ -6,13 +6,31 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
 
-FONT = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Oswald-VF.ttf"))
-CAP = FONT["OS/2"].sCapHeight
+FONT_FILE = os.environ.get("GQW_FONT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Jost-VF.ttf")
+NAME_WGHT, TAG_WGHT = 500, 400
+_fonts = {}
+def font():
+    if FONT_FILE not in _fonts: _fonts[FONT_FILE] = TTFont(FONT_FILE)
+    return _fonts[FONT_FILE]
+
+def natural_width(text, wght, cap_h):
+    f_ = font(); gs = f_.getGlyphSet(location={"wght": wght}); cmap = f_.getBestCmap()
+    k = cap_h / f_["OS/2"].sCapHeight
+    names = [cmap[ord(c)] for c in text]
+    bp = BoundsPen(gs); gs[names[0]].draw(bp); lsb = bp.bounds[0]
+    bp = BoundsPen(gs); gs[names[-1]].draw(bp); rsb = gs[names[-1]].width - bp.bounds[2]
+    return (sum(gs[n].width for n in names) - lsb - rsb) * k
+
+def fit_cap(text, wght, width, track=0.2, cap_max=None):
+    """Largest cap height at which text, tracked at `track` x cap, spans `width`."""
+    per_cap = natural_width(text, wght, 1.0) + track*(len(text)-1)
+    cap = width / per_cap
+    return min(cap, cap_max) if cap_max else cap
 
 def text_outline(text, wght, cap_h, x0, x1, baseline):
-    """Set text as outlines (Oswald), cap height cap_h, tracked so the ink spans exactly x0..x1."""
-    gs = FONT.getGlyphSet(location={"wght": wght}); cmap = FONT.getBestCmap()
-    k = cap_h / CAP
+    """Set text as outlines, cap height cap_h, tracked so the ink spans exactly x0..x1."""
+    f_ = font(); gs = f_.getGlyphSet(location={"wght": wght}); cmap = f_.getBestCmap()
+    k = cap_h / f_["OS/2"].sCapHeight
     names = [cmap[ord(c)] for c in text]
     adv = [gs[n].width for n in names]
     def bounds(n):
@@ -48,7 +66,7 @@ W_RIGHT = WX + 208 + SW/2
 
 def mark(grid=True, tag=True, w=True, paper=PAPER):
     width = int(W_RIGHT + 30) if w else 390
-    H = int(bot + 2*SW + 2*SW + 1.5*SW + SW + 30) if tag else 260
+    H = 330 if tag else 260
     ink = f'fill="none" stroke="{INK}" stroke-width="{SW}"'
     halo = f'fill="none" stroke="{paper}" stroke-width="{SW+2*GAP}"'
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {H}" role="img" aria-label="GQW: Greg Quinlan Work">',
@@ -68,13 +86,17 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
           f'<path d="{G}" {halo}/>', f'<path d="{G}" {ink}/>']
     if w: s.append(f'<path d="{W}" {ink} clip-path="url(#wc)" stroke-linejoin="miter" stroke-miterlimit="10"/>')
     if tag:
-        # Lockup scale is built from the stroke weight: name cap = 2 strokes, tagline cap = 1 stroke,
-        # gap mark->name = 2 strokes, name->tagline = 1.5 strokes; both lines span the mark's full width.
+        # Both lines span the mark's full width. Name cap height is the largest that fits with
+        # tracking of 0.2 cap (max 2 strokes); tagline cap is half the name's. Gaps scale with name cap.
         x0, x1 = GX - R - SW/2, W_RIGHT
-        nb = bot + 2*SW + 2*SW
-        tb = nb + 1.5*SW + SW
-        s.append(f'<path fill="{INK}" d="{text_outline("GREG QUINLAN WORK", 500, 2*SW, x0, x1, nb)}"/>')
-        s.append(f'<path fill="#5f5b52" d="{text_outline("SYSTEMS · SOCIAL · SPATIAL", 400, SW, x0, x1, tb)}"/>')
+        nc = fit_cap("GREG QUINLAN WORK", NAME_WGHT, x1 - x0, 0.2, 2*SW)
+        tc = nc / 2
+        nb = bot + 1.25*nc + nc
+        tb = nb + 0.9*nc + tc
+        s.append(f'<path fill="{INK}" d="{text_outline("GREG QUINLAN WORK", NAME_WGHT, nc, x0, x1, nb)}"/>')
+        s.append(f'<path fill="#5f5b52" d="{text_outline("SYSTEMS · SOCIAL · SPATIAL", TAG_WGHT, tc, x0, x1, tb)}"/>')
+        H = int(tb + 30)
+        s[0] = s[0].replace(f'0 0 {width} 330', f'0 0 {width} {H}')
     s.append('</svg>')
     return "\n".join(s)
 
