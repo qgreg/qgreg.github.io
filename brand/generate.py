@@ -49,15 +49,22 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
     s.append('</svg>')
     return "\n".join(s)
 
-def favicon():
-    sc = 0.74; ox = 256 - (QX+GX)/2*sc; oy = 256 - CY*sc - 6
-    sw = SW*1.35
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="{INK}"/>'
-            f'<defs><mask id="gq" maskUnits="userSpaceOnUse" x="-200" y="-200" width="900" height="900"><rect x="-200" y="-200" width="900" height="900" fill="#fff"/>'
-            f'<circle cx="{GX}" cy="{CY}" r="{R+sw/2+GAP*1.4}" fill="#000"/></mask></defs>'
-            f'<g transform="translate({ox:.1f} {oy:.1f}) scale({sc})" fill="none">'
-            f'<path d="{Q}" stroke="{PAPER}" stroke-width="{sw}" mask="url(#gq)"/><path d="{QT}" stroke="{PAPER}" stroke-width="{sw}"/>'
-            f'<path d="{G}" stroke="{INK}" stroke-width="{sw+2*GAP*1.4}"/><path d="{G}" stroke="{PAPER}" stroke-width="{sw}"/></g></svg>')
+def favicon(sw=SW*1.6, gap=GAP*1.3, qx=GX+122):
+    """No tile: ink GQ on transparent, heavier stroke for 16-32px, light ink when the browser is dark."""
+    q = f"M{qx-R} {CY} a{R} {R} 0 1 0 {2*R} 0 a{R} {R} 0 1 0 {-2*R} 0Z"
+    tail = lambda r: (qx + r*math.cos(math.radians(45)), CY + r*math.sin(math.radians(45)))
+    qt = f"M{f(tail(R-6))} L{f(tail(R+44))}"
+    x0, y0 = GX - R - sw/2, CY - R - sw/2
+    x1 = qx + R + sw/2
+    size = x1 - x0                       # square viewBox sized to the width, letters vertically centred
+    vy = CY - size/2
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {vy:.1f} {size:.1f} {size:.1f}">'
+            f'<style>.i{{stroke:{INK}}}@media (prefers-color-scheme:dark){{.i{{stroke:{PAPER}}}}}</style>'
+            f'<defs><mask id="gq" maskUnits="userSpaceOnUse" x="-500" y="-500" width="1500" height="1500">'
+            f'<rect x="-500" y="-500" width="1500" height="1500" fill="#fff"/>'
+            f'<circle cx="{GX}" cy="{CY}" r="{R+sw/2+gap}" fill="#000"/></mask></defs>'
+            f'<g fill="none" stroke-width="{sw:.1f}" class="i">'
+            f'<path d="{q}" mask="url(#gq)"/><path d="{qt}" mask="url(#gq)"/><path d="{G}"/></g></svg>')
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
