@@ -1,5 +1,5 @@
-"""Generates the GQW mark. G sits on top of Q; a paper-coloured halo around the G cuts the Q where they overlap,
-and the Q is hidden entirely inside the G's footprint."""
+"""Generates the GQW mark. G sits on top of Q; a mask cuts the Q wherever it falls inside the G's footprint,
+so the G reads as on top. Works on any background (no paper-coloured halo)."""
 import math, os, sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -68,7 +68,6 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
     width = int(W_RIGHT + 30) if w else 390
     H = 330 if tag else 260
     ink = f'fill="none" stroke="{INK}" stroke-width="{SW}"'
-    halo = f'fill="none" stroke="{paper}" stroke-width="{SW+2*GAP}"'
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {H}" role="img" aria-label="GQW: Greg Quinlan Work">',
          '<title>GQW: Greg Quinlan Work</title>',
          f'<defs><mask id="gq"><rect width="{width}" height="{H}" fill="#fff"/><circle cx="{GX}" cy="{CY}" r="{R+SW/2+GAP}" fill="#000"/></mask><clipPath id="wc"><rect x="0" y="{top}" width="{width}" height="{bot-top}"/></clipPath></defs>']
@@ -83,7 +82,7 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
         if w: s += [f'<line x1="{x}" y1="15" x2="{x}" y2="245" opacity=".6"/>' for x in (WX+SW/2, WX+104, WX+208-SW/2)]
         s.append('</g>')
     s += [f'<path d="{Q}" {ink} mask="url(#gq)"/>', f'<path d="{QT}" {ink}/>',
-          f'<path d="{G}" {halo}/>', f'<path d="{G}" {ink}/>']
+          f'<path d="{G}" {ink}/>']   # the mask cuts the Q; no paper halo, so it works on any background
     if w: s.append(f'<path d="{W}" {ink} clip-path="url(#wc)" stroke-linejoin="miter" stroke-miterlimit="10"/>')
     if tag:
         # Both lines span the mark's full width. Name cap height is the largest that fits with
@@ -94,8 +93,9 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
         nb = bot + 1.25*nc + nc
         tb = nb + 0.9*nc + tc
         s.append(f'<path fill="{INK}" d="{text_outline("GREG QUINLAN WORK", NAME_WGHT, nc, x0, x1, nb)}"/>')
-        s.append(f'<path fill="#5f5b52" d="{text_outline("SYSTEMS · SOCIAL · SPATIAL", TAG_WGHT, tc, x0, x1, tb)}"/>')
-        H = int(tb + 30)
+        if tag != "name":
+            s.append(f'<path fill="#5f5b52" d="{text_outline("SYSTEMS · SOCIAL · SPATIAL", TAG_WGHT, tc, x0, x1, tb)}"/>')
+        H = int((tb if tag != "name" else nb) + 30)
         s[0] = s[0].replace(f'0 0 {width} 330', f'0 0 {width} {H}')
     s.append('</svg>')
     return "\n".join(s)
@@ -123,4 +123,5 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     open(f"{out}/gqw-logo.svg", "w").write(mark())
     open(f"{out}/gqw-logo-clean.svg", "w").write(mark(grid=False, tag=False))
+    open(f"{out}/gqw-logo-name.svg", "w").write(mark(grid=False, tag="name"))
     open(f"{out}/gqw-favicon.svg", "w").write(favicon())
