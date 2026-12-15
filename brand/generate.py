@@ -45,7 +45,7 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
     if tag:
         s.append(f'<g fill="{INK}" font-family="Oswald, Helvetica, Arial, sans-serif" text-anchor="middle">'
                  f'<text x="{width/2}" y="285" font-size="22" letter-spacing="8">GREG QUINLAN WORK</text>'
-                 f'<text x="{width/2}" y="315" font-size="13" letter-spacing="5" fill="#5f5b52">SYSTEMS · SPATIAL · SERVERLESS AI</text></g>')
+                 f'<text x="{width/2}" y="315" font-size="13" letter-spacing="5" fill="#5f5b52">SPATIAL · STRUCTURAL · SYSTEMS</text></g>')
     s.append('</svg>')
     return "\n".join(s)
 
