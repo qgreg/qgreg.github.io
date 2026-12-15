@@ -1,6 +1,31 @@
 """Generates the GQW mark. G sits on top of Q; a paper-coloured halo around the G cuts the Q where they overlap,
 and the Q is hidden entirely inside the G's footprint."""
-import math, sys
+import math, os, sys
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.transformPen import TransformPen
+
+FONT = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Oswald-VF.ttf"))
+CAP = FONT["OS/2"].sCapHeight
+
+def text_outline(text, wght, cap_h, x0, x1, baseline):
+    """Set text as outlines (Oswald), cap height cap_h, tracked so the ink spans exactly x0..x1."""
+    gs = FONT.getGlyphSet(location={"wght": wght}); cmap = FONT.getBestCmap()
+    k = cap_h / CAP
+    names = [cmap[ord(c)] for c in text]
+    adv = [gs[n].width for n in names]
+    def bounds(n):
+        bp = BoundsPen(gs); gs[n].draw(bp); return bp.bounds
+    lsb = bounds(names[0])[0]; rsb = adv[-1] - bounds(names[-1])[2]
+    natural = (sum(adv) - lsb - rsb) * k
+    track = (x1 - x0 - natural) / (len(text) - 1)
+    if track < 0: raise ValueError(f"{text!r} too wide at cap {cap_h}")
+    pen = SVGPathPen(gs); x = x0 - lsb*k
+    for n, a in zip(names, adv):
+        gs[n].draw(TransformPen(pen, (k, 0, 0, -k, x, baseline)))
+        x += a*k + track
+    return pen.getCommands()
 R, SW, GAP = 89, 22, 7          # centerline radius, stroke weight, cut width each side of G
 GX, QX, CY = 130, 250, 130
 MOUTH = -30                      # angle of the G's upper terminal (G opening runs MOUTH..0 deg)
@@ -23,7 +48,7 @@ W_RIGHT = WX + 208 + SW/2
 
 def mark(grid=True, tag=True, w=True, paper=PAPER):
     width = int(W_RIGHT + 30) if w else 390
-    H = 330 if tag else 260
+    H = int(bot + 2*SW + 2*SW + 1.5*SW + SW + 30) if tag else 260
     ink = f'fill="none" stroke="{INK}" stroke-width="{SW}"'
     halo = f'fill="none" stroke="{paper}" stroke-width="{SW+2*GAP}"'
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {H}" role="img" aria-label="GQW: Greg Quinlan Work">',
@@ -43,9 +68,13 @@ def mark(grid=True, tag=True, w=True, paper=PAPER):
           f'<path d="{G}" {halo}/>', f'<path d="{G}" {ink}/>']
     if w: s.append(f'<path d="{W}" {ink} clip-path="url(#wc)" stroke-linejoin="miter" stroke-miterlimit="10"/>')
     if tag:
-        s.append(f'<g fill="{INK}" font-family="Oswald, Helvetica, Arial, sans-serif" text-anchor="middle">'
-                 f'<text x="{width/2}" y="285" font-size="22" letter-spacing="8">GREG QUINLAN WORK</text>'
-                 f'<text x="{width/2}" y="315" font-size="13" letter-spacing="5" fill="#5f5b52">SYSTEMS · SOCIAL · SPATIAL</text></g>')
+        # Lockup scale is built from the stroke weight: name cap = 2 strokes, tagline cap = 1 stroke,
+        # gap mark->name = 2 strokes, name->tagline = 1.5 strokes; both lines span the mark's full width.
+        x0, x1 = GX - R - SW/2, W_RIGHT
+        nb = bot + 2*SW + 2*SW
+        tb = nb + 1.5*SW + SW
+        s.append(f'<path fill="{INK}" d="{text_outline("GREG QUINLAN WORK", 500, 2*SW, x0, x1, nb)}"/>')
+        s.append(f'<path fill="#5f5b52" d="{text_outline("SYSTEMS · SOCIAL · SPATIAL", 400, SW, x0, x1, tb)}"/>')
     s.append('</svg>')
     return "\n".join(s)
 
